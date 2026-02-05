@@ -23,11 +23,6 @@ services:
       - redis
     networks:
       - app-network
-    environment:
-      - APP_ENV=dev
-      - DATABASE_URL=postgresql://app:secret@postgres:5432/currency_rates?serverVersion=15&charset=utf8
-      - MESSENGER_TRANSPORT_DSN=amqp://guest:guest@rabbitmq:5672/%2f/messages
-      - REDIS_URL=redis://redis:6379
 
   worker:
     build:
@@ -41,20 +36,15 @@ services:
       - redis
     networks:
       - app-network
-    environment:
-      - APP_ENV=dev
-      - DATABASE_URL=postgresql://app:secret@postgres:5432/currency_rates?serverVersion=15&charset=utf8
-      - MESSENGER_TRANSPORT_DSN=amqp://guest:guest@rabbitmq:5672/%2f/messages
-      - REDIS_URL=redis://redis:6379
     command: php bin/console messenger:consume async --time-limit=3600 -vv
     restart: unless-stopped
 
   postgres:
     image: postgres:15-alpine
     environment:
-      POSTGRES_USER: app
-      POSTGRES_PASSWORD: secret
-      POSTGRES_DB: currency_rates
+        POSTGRES_USER: ${POSTGRES_USER:-app}
+        POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:-secret}
+        POSTGRES_DB: ${POSTGRES_DB:-currency_rates}
     volumes:
       - postgres_data:/var/lib/postgresql/data
     ports:
@@ -65,8 +55,8 @@ services:
   rabbitmq:
     image: rabbitmq:3-management-alpine
     environment:
-      RABBITMQ_DEFAULT_USER: guest
-      RABBITMQ_DEFAULT_PASS: guest
+        RABBITMQ_DEFAULT_USER: ${RABBITMQ_DEFAULT_USER:-guest}
+        RABBITMQ_DEFAULT_PASS: ${RABBITMQ_DEFAULT_PASS:-guest}
     ports:
       - "5672:5672"
       - "15672:15672"
