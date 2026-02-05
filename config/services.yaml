@@ -1,0 +1,23 @@
+# config/services.yaml
+parameters:
+    cbr_api_url: 'https://www.cbr.ru/scripts/XML_daily.asp'
+
+services:
+    _defaults:
+        autowire: true
+        autoconfigure: true
+
+    App\:
+        resource: '../src/'
+        exclude:
+            - '../src/DependencyInjection/'
+            - '../src/Entity/'
+            - '../src/Kernel.php'
+
+    App\Service\CbrApiClient:
+        arguments:
+            $baseUrl: '%cbr_api_url%'
+
+    App\Service\CurrencyRateService:
+        arguments:
+            $cache: '@cache.app'

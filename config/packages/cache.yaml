@@ -1,0 +1,14 @@
+framework:
+    cache:
+        prefix_seed: freedom_finance/app
+        default_redis_provider: '%env(REDIS_URL)%'
+
+        # Redis adapter for caching
+        app: cache.adapter.redis
+
+        pools:
+            currency_rates_cache:
+                adapter: cache.adapter.redis
+                default_lifetime: 86400  # 24 hours
+
+
